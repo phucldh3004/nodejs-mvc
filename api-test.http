@@ -1,0 +1,104 @@
+### API Testing File for REST Client (VS Code Extension)
+### Base URL
+@baseUrl = http://localhost:8888
+@apiUrl = {{baseUrl}}/api
+
+### ======================
+### HEALTH CHECK
+### ======================
+
+### Health Check
+GET {{baseUrl}}/health
+
+### ======================
+### USERS API
+### ======================
+
+### Get all users
+GET {{apiUrl}}/users
+
+### Get user by ID
+GET {{apiUrl}}/users/1
+
+### Create new user
+POST {{apiUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Nguyen Van Test",
+  "email": "test@example.com",
+  "phone": "0123456789",
+  "address": "Ha Noi, Vietnam"
+}
+
+### Update user
+PUT {{apiUrl}}/users/1
+Content-Type: application/json
+
+{
+  "name": "Nguyen Van A Updated",
+  "email": "updated@example.com",
+  "phone": "0987654321",
+  "address": "Ho Chi Minh City"
+}
+
+### Delete user
+DELETE {{apiUrl}}/users/1
+
+### ======================
+### PRODUCTS API
+### ======================
+
+### Get all products
+GET {{apiUrl}}/products
+
+### Get product by ID
+GET {{apiUrl}}/products/1
+
+### Search products by name
+GET {{apiUrl}}/products/search?name=laptop
+
+### Create new product
+POST {{apiUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "MacBook Pro M3",
+  "price": 45000000,
+  "description": "Laptop cao cấp của Apple với chip M3",
+  "stock": 8,
+  "category": "Electronics"
+}
+
+### Update product
+PUT {{apiUrl}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Laptop Dell XPS 13 2024",
+  "price": 27000000,
+  "description": "Laptop cao cấp với CPU Intel Core i7 Gen 13",
+  "stock": 15
+}
+
+### Delete product
+DELETE {{apiUrl}}/products/1
+
+### ======================
+### ERROR TESTING
+### ======================
+
+### Test 404 - Invalid route
+GET {{apiUrl}}/invalid-route
+
+### Test validation error - Missing required fields
+POST {{apiUrl}}/users
+Content-Type: application/json
+
+{
+  "phone": "0123456789"
+}
+
+### Test invalid ID
+GET {{apiUrl}}/users/abc
+

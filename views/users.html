@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Users - Node.js MySQL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/users.css" />
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>
+          <i class="fas fa-rocket"></i>
+          <span>Dashboard</span>
+        </h2>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a href="/dashboard">
+            <i class="fas fa-home"></i>
+            <span>Trang chủ</span>
+          </a>
+        </li>
+        <li>
+          <a href="/users" class="active">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+          </a>
+        </li>
+        <li>
+          <a href="/products">
+            <i class="fas fa-box"></i>
+            <span>Products</span>
+          </a>
+        </li>
+        <li>
+          <a href="/">
+            <i class="fas fa-code"></i>
+            <span>API Docs</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <h1>Quản lý Users</h1>
+          <p class="breadcrumb"><a href="/dashboard">Dashboard</a> / <span>Users</span></p>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userEmail">user@example.com</span>
+          <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </div>
+      </header>
+
+      <!-- Actions Bar -->
+      <div class="actions-bar">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên hoặc email..." />
+        </div>
+        <button class="btn-primary" id="btnAddUser">
+          <i class="fas fa-plus"></i>
+          Thêm User
+        </button>
+      </div>
+
+      <!-- Alert Messages -->
+      <div id="alert" class="alert" style="display: none">
+        <i class="fas fa-info-circle"></i>
+        <span id="alertMessage"></span>
+        <button class="alert-close" onclick="document.getElementById('alert').style.display='none'">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Users Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Danh sách Users</h3>
+          <span class="badge" id="totalCount">0 users</span>
+        </div>
+        <div class="table-container">
+          <table class="users-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Địa chỉ</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Data will be loaded here -->
+              <tr>
+                <td colspan="7" class="text-center">
+                  <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Đang tải dữ liệu...
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Add/Edit User -->
+    <div id="userModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">Thêm User Mới</h2>
+          <button class="modal-close" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="userForm">
+          <input type="hidden" id="userId" />
+
+          <div class="form-group">
+            <label for="userName">
+              <i class="fas fa-user"></i>
+              Tên <span class="required">*</span>
+            </label>
+            <input type="text" id="userName" required placeholder="Nhập tên" />
+          </div>
+
+          <div class="form-group">
+            <label for="userEmail">
+              <i class="fas fa-envelope"></i>
+              Email <span class="required">*</span>
+            </label>
+            <input type="email" id="userEmail" required placeholder="Nhập email" />
+          </div>
+
+          <div class="form-group">
+            <label for="userPhone">
+              <i class="fas fa-phone"></i>
+              Số điện thoại
+            </label>
+            <input type="tel" id="userPhone" placeholder="Nhập số điện thoại" />
+          </div>
+
+          <div class="form-group">
+            <label for="userAddress">
+              <i class="fas fa-map-marker-alt"></i>
+              Địa chỉ
+            </label>
+            <textarea id="userAddress" rows="3" placeholder="Nhập địa chỉ"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">Hủy</button>
+            <button type="submit" class="btn-primary" id="btnSubmit">
+              <i class="fas fa-save"></i>
+              <span id="btnSubmitText">Lưu</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Delete Confirmation -->
+    <div id="deleteModal" class="modal">
+      <div class="modal-content modal-small">
+        <div class="modal-header">
+          <h2>Xác nhận xóa</h2>
+          <button class="modal-close" onclick="closeDeleteModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="delete-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <p>Bạn có chắc chắn muốn xóa user này?</p>
+          <p class="text-muted">Hành động này không thể hoàn tác!</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Hủy</button>
+          <button type="button" class="btn-danger" id="btnConfirmDelete">
+            <i class="fas fa-trash"></i>
+            Xóa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/users.js"></script>
+  </body>
+</html>
+

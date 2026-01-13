@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Node.js MySQL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fa;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 250px;
+        height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar-header {
+        padding: 20px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 30px;
+      }
+
+      .sidebar-header h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.5em;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+      }
+
+      .sidebar-menu li {
+        margin-bottom: 10px;
+      }
+
+      .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 15px;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: background 0.3s;
+      }
+
+      .sidebar-menu a:hover,
+      .sidebar-menu a.active {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* Main Content */
+      .main-content {
+        margin-left: 250px;
+        padding: 30px;
+      }
+
+      /* Header */
+      .header {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        color: #333;
+        font-size: 1.8em;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+      }
+
+      .logout-btn {
+        padding: 8px 20px;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .logout-btn:hover {
+        background: #dc2626;
+      }
+
+      /* Stats Cards */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        color: white;
+      }
+
+      .stat-icon.users {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .stat-icon.products {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      }
+      .stat-icon.orders {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      }
+      .stat-icon.revenue {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      }
+
+      .stat-info h3 {
+        color: #666;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .stat-info p {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #333;
+        margin-top: 5px;
+      }
+
+      /* Content Section */
+      .content-section {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+      }
+
+      .content-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .welcome-text {
+        font-size: 1.1em;
+        line-height: 1.8;
+        color: #666;
+      }
+
+      .api-info {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        margin-top: 20px;
+      }
+
+      .api-info h3 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .api-info p {
+        color: #666;
+        line-height: 1.6;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .action-btn {
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 70px;
+        }
+
+        .sidebar-header h2 span {
+          display: none;
+        }
+
+        .sidebar-menu a span {
+          display: none;
+        }
+
+        .main-content {
+          margin-left: 70px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>
+          <i class="fas fa-rocket"></i>
+          <span>Dashboard</span>
+        </h2>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a href="/dashboard" class="active">
+            <i class="fas fa-home"></i>
+            <span>Trang chủ</span>
+          </a>
+        </li>
+        <li>
+          <a href="/users">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+          </a>
+        </li>
+        <li>
+          <a href="/products">
+            <i class="fas fa-box"></i>
+            <span>Products</span>
+          </a>
+        </li>
+        <li>
+          <a href="/">
+            <i class="fas fa-code"></i>
+            <span>API Docs</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <h1>Chào mừng, <span id="userName">User</span>! 👋</h1>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userEmail">user@example.com</span>
+          <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </div>
+      </header>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon users">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-info">
+            <h3>Tổng Users</h3>
+            <p id="totalUsers">0</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon products">
+            <i class="fas fa-box"></i>
+          </div>
+          <div class="stat-info">
+            <h3>Tổng Products</h3>
+            <p id="totalProducts">0</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orders">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <div class="stat-info">
+            <h3>Đơn hàng</h3>
+            <p>0</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon revenue">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <div class="stat-info">
+            <h3>Doanh thu</h3>
+            <p>0đ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Welcome Section -->
+      <div class="content-section">
+        <h2>
+          <i class="fas fa-info-circle"></i>
+          Giới thiệu
+        </h2>
+        <div class="welcome-text">
+          <p>Chào mừng bạn đến với Dashboard của hệ thống Node.js MySQL API!</p>
+          <p>
+            Đây là ứng dụng backend được xây dựng với mô hình MVC (Model-View-Controller), cung cấp các RESTful API để
+            quản lý Users, Products và nhiều tính năng khác.
+          </p>
+        </div>
+
+        <div class="api-info">
+          <h3>📍 API Endpoints</h3>
+          <p><strong>Users API:</strong> /api/users</p>
+          <p><strong>Products API:</strong> /api/products</p>
+          <p><strong>Auth API:</strong> /api/auth</p>
+        </div>
+
+        <div class="quick-actions">
+          <button class="action-btn" onclick="window.location.href='/users'">
+            <i class="fas fa-users"></i>
+            Quản lý Users
+          </button>
+          <button class="action-btn" onclick="window.location.href='/products'">
+            <i class="fas fa-box"></i>
+            Quản lý Products
+          </button>
+          <button class="action-btn" onclick="window.open('/', '_blank')">
+            <i class="fas fa-code"></i>
+            API Docs
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Check authentication
+      const token = localStorage.getItem("token")
+      if (!token) {
+        window.location.href = "/login"
+      }
+
+      // Load user data
+      async function loadUserData() {
+        try {
+          const response = await fetch("/api/auth/verify", {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          })
+
+          const data = await response.json()
+          if (data.success && data.data.user) {
+            const user = data.data.user
+            document.getElementById("userName").textContent = user.name
+            document.getElementById("userEmail").textContent = user.email
+            document.getElementById("userAvatar").textContent = user.name.charAt(0).toUpperCase()
+          }
+        } catch (error) {
+          console.error("Error loading user data:", error)
+        }
+      }
+
+      // Load stats
+      async function loadStats() {
+        try {
+          // Get total users
+          const usersResponse = await fetch("/api/users")
+          const usersData = await usersResponse.json()
+          if (usersData.success && usersData.data) {
+            document.getElementById("totalUsers").textContent = usersData.data.length
+          }
+
+          // Get total products
+          const productsResponse = await fetch("/api/products")
+          const productsData = await productsResponse.json()
+          if (productsData.success && productsData.data) {
+            document.getElementById("totalProducts").textContent = productsData.data.length
+          }
+        } catch (error) {
+          console.error("Error loading stats:", error)
+        }
+      }
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", async function () {
+        try {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          })
+
+          localStorage.removeItem("token")
+          localStorage.removeItem("remember")
+          window.location.href = "/login"
+        } catch (error) {
+          console.error("Logout error:", error)
+          localStorage.removeItem("token")
+          window.location.href = "/login"
+        }
+      })
+
+      // Initialize
+      loadUserData()
+      loadStats()
+
+      console.log("%c🚀 Dashboard Loaded", "color: #667eea; font-size: 16px; font-weight: bold;")
+    </script>
+  </body>
+</html>
+

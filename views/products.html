@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Products - Node.js MySQL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/css/users.css" />
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>
+          <i class="fas fa-rocket"></i>
+          <span>Dashboard</span>
+        </h2>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a href="/dashboard">
+            <i class="fas fa-home"></i>
+            <span>Trang chủ</span>
+          </a>
+        </li>
+        <li>
+          <a href="/users">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+          </a>
+        </li>
+        <li>
+          <a href="/products" class="active">
+            <i class="fas fa-box"></i>
+            <span>Products</span>
+          </a>
+        </li>
+        <li>
+          <a href="/">
+            <i class="fas fa-code"></i>
+            <span>API Docs</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <h1>Quản lý Products</h1>
+          <p class="breadcrumb"><a href="/dashboard">Dashboard</a> / <span>Products</span></p>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userEmail">user@example.com</span>
+          <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </div>
+      </header>
+
+      <!-- Actions Bar -->
+      <div class="actions-bar">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." />
+        </div>
+        <button class="btn-primary" id="btnAddProduct">
+          <i class="fas fa-plus"></i>
+          Thêm Product
+        </button>
+      </div>
+
+      <!-- Alert Messages -->
+      <div id="alert" class="alert" style="display: none">
+        <i class="fas fa-info-circle"></i>
+        <span id="alertMessage"></span>
+        <button class="alert-close" onclick="document.getElementById('alert').style.display='none'">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Products Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Danh sách Products</h3>
+          <span class="badge" id="totalCount">0 products</span>
+        </div>
+        <div class="table-container">
+          <table class="users-table" id="productsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Giá</th>
+                <th>Mô tả</th>
+                <th>Tồn kho</th>
+                <th>Danh mục</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <tr>
+                <td colspan="8" class="text-center">
+                  <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Đang tải dữ liệu...
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Add/Edit Product -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">Thêm Product Mới</h2>
+          <button class="modal-close" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="productForm">
+          <input type="hidden" id="productId" />
+
+          <div class="form-group">
+            <label for="productName">
+              <i class="fas fa-box"></i>
+              Tên sản phẩm <span class="required">*</span>
+            </label>
+            <input type="text" id="productName" required placeholder="Nhập tên sản phẩm" />
+          </div>
+
+          <div class="form-group">
+            <label for="productPrice">
+              <i class="fas fa-dollar-sign"></i>
+              Giá <span class="required">*</span>
+            </label>
+            <input type="number" id="productPrice" required placeholder="Nhập giá" min="0" step="1000" />
+          </div>
+
+          <div class="form-group">
+            <label for="productDescription">
+              <i class="fas fa-align-left"></i>
+              Mô tả
+            </label>
+            <textarea id="productDescription" rows="3" placeholder="Nhập mô tả sản phẩm"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="productStock">
+              <i class="fas fa-warehouse"></i>
+              Tồn kho
+            </label>
+            <input type="number" id="productStock" placeholder="Số lượng tồn kho" min="0" value="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="productCategory">
+              <i class="fas fa-tags"></i>
+              Danh mục
+            </label>
+            <input type="text" id="productCategory" placeholder="Nhập danh mục" />
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal()">Hủy</button>
+            <button type="submit" class="btn-primary" id="btnSubmit">
+              <i class="fas fa-save"></i>
+              <span id="btnSubmitText">Lưu</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Delete Confirmation -->
+    <div id="deleteModal" class="modal">
+      <div class="modal-content modal-small">
+        <div class="modal-header">
+          <h2>Xác nhận xóa</h2>
+          <button class="modal-close" onclick="closeDeleteModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="delete-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <p>Bạn có chắc chắn muốn xóa sản phẩm này?</p>
+          <p class="text-muted">Hành động này không thể hoàn tác!</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Hủy</button>
+          <button type="button" class="btn-danger" id="btnConfirmDelete">
+            <i class="fas fa-trash"></i>
+            Xóa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/products.js"></script>
+  </body>
+</html>
+
